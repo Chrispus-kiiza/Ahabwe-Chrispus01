@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bright Future School</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #f4f6f8; color: #222; line-height: 1.6; }
+header { background: #0b4d8c; color: white; padding: 20px; text-align: center; }
+header h1 { font-size: 32px; }
+header p { opacity: 0.9; }
+nav { background: #083a6a; display: flex; justify-content: center; flex-wrap: wrap; }
+nav a { color: white; text-decoration: none; padding: 12px 18px; display: block; }
+nav a:hover { background: #ffcc00; color: #000; }
+.hero { background: #ffcc00; padding: 50px 20px; text-align: center; }
+.hero h2 { font-size: 30px; margin-bottom: 10px; }
+.hero button { background: #0b4d8c; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 8px; cursor: pointer; margin-top: 15px; }
+section { max-width: 900px; margin: 25px auto; background: white; padding: 25px; border-radius: 12px; }
+section h2 { color: #0b4d8c; margin-bottom: 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 15px; }
+.card { background: #eef4fb; padding: 18px; border-radius: 10px; }
+form input, form textarea { width: 100%; padding: 11px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; }
+form button { background: #0b4d8c; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; }
+footer { background: #0b4d8c; color: white; text-align: center; padding: 18px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Bright Future School</h1>
+<p>Learning, Discipline and Excellence | Kampala, Uganda</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#about">About Us</a>
+<a href="#academics">Academics</a>
+<a href="#admissions">Admissions</a>
+<a href="#contact">Contact</a>
+</nav>
+
+<div class="hero" id="home">
+<h2>Welcome to Bright Future School</h2>
+<p>We nurture children to learn, grow and succeed.</p>
+<button onclick="document.getElementById('admissions').scrollIntoView({behavior:'smooth'})">Apply Now</button>
+</div>
+
+<section id="about">
+<h2>About Our School</h2>
+<p>Bright Future School is a caring school in Kampala offering quality education from Nursery to Primary 7. We focus on good morals, strong academics, and talent development.</p>
+<div class="cards">
+<div class="card"><h3>Quality Teaching</h3><p>Trained and caring teachers.</p></div>
+<div class="card"><h3>Sports and Talents</h3><p>Football, music, dance and art.</p></div>
+<div class="card"><h3>Computer Lessons</h3><p>Basic computer skills for all learners.</p></div>
+</div>
+</section>
+
+<section id="academics">
+<h2>Academics</h2>
+<ul>
+<li>Nursery: Baby Class, Middle Class, Top Class</li>
+<li>Primary: P.1 to P.7</li>
+<li>Subjects: English, Maths, Science, SST, Luganda, Runyankore, R.E, Art</li>
+<li>Exams: Weekly tests, End of Term Exams, PLE Preparation</li>
+</ul>
+</section>
+
+<section id="admissions">
+<h2>Admissions Now Open</h2>
+<p>Admission Fee: UGX 20,000 | School Fees: From UGX 150,000 per term</p>
+<button onclick="alert('Thank you! Please visit the school office or call us to complete admission.')">Start Admission</button>
+</section>
+
+<section id="contact">
+<h2>Contact Us</h2>
+<p><b>Location:</b> Kampala, Uganda</p>
+<p><b>Phone:</b> +256 700 000 000</p>
+<p><b>Email:</b> info@brightfutureschool.com</p>
+<form onsubmit="alert('Thank you! Your message has been received. We will call you back.'); return false;">
+<input type="text" placeholder="Parent Name" required>
+<input type="text" placeholder="Phone Number" required>
+<textarea placeholder="Your Message" rows="4" required></textarea>
+<button type="submit">Send Message</button>
+</form>
+</section>
+
+<footer>
+<p>© 2026 Bright Future School | All Rights Reserved</p>
+</footer>
+
+</body>
+</html>
