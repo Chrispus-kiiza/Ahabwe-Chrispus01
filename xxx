@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chris League - Football Game</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; touch-action: none; }
+body { background: #0a1a0a; color: white; overflow: hidden; }
+header { background: #ffcc00; color: #000; padding: 10px; text-align: center; }
+header h1 { font-size: 24px; }
+header p { font-size: 13px; font-weight: bold; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #111; font-weight: bold; }
+.score { font-size: 20px; color: #ffcc00; }
+#gameWrap { position: relative; width: 100%; max-width: 900px; margin: 0 auto; }
+canvas { width: 100%; height: 62vh; background: #2e9e4f; display: block; border: 3px solid white; }
+.controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 10px; max-width: 500px; margin: 0 auto; }
+button { padding: 14px; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; background: #222; color: white; }
+button:active { background: #ffcc00; color: #000; }
+.shoot { background: #ff0000; }
+.pass { background: #007bff; }
+#msg { text-align: center; padding: 6px; font-weight: bold; color: #ffcc00; min-height: 22px; }
+.restart { background: #ffcc00; color: #000; width: 100%; max-width: 500px; display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>CHRIS LEAGUE</h1>
+<p>Chris Music Academy Football | Call: 0786725270</p>
+</header>
+
+<div class="topbar">
+<div>YOU: <span id="youScore" class="score">0</span></div>
+<div>TIME: <span id="timer">90</span>s</div>
+<div>CPU: <span id="cpuScore" class="score">0</span></div>
+</div>
+
+<div id="gameWrap">
+<canvas id="game" width="900" height="520"></canvas>
+</div>
+
+<div id="msg">You are YELLOW. Get the ball and shoot!</div>
+
+<div class="controls">
+<button onmousedown="setMove(-1,0)" onmouseup="stopMove()" ontouchstart="setMove(-1,0)" ontouchend="stopMove()">◀ LEFT</button>
+<button onmousedown="setMove(0,-1)" onmouseup="stopMove()" ontouchstart="setMove(0,-1)" ontouchend="stopMove()">▲ UP</button>
+<button onmousedown="setMove(1,0)" onmouseup="stopMove()" ontouchstart="setMove(1,0)" ontouchend="stopMove()">RIGHT ▶</button>
+<button class="pass" onclick="passBall()">PASS</button>
+<button onmousedown="setMove(0,1)" onmouseup="stopMove()" ontouchstart="setMove(0,1)" ontouchend="stopMove()">▼ DOWN</button>
+<button class="shoot" onclick="shootBall()">SHOOT ⚽</button>
+</div>
+
+<button class="restart" onclick="restartGame()">RESTART GAME</button>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let you = 0, cpu = 0, timeLeft = 90, gameOver = false;
+let keys = {};
+let moveX = 0, moveY = 0;
+
+let player = { x: 150, y: 260, r: 22, speed: 4.2, color: '#ffcc00' };
+let cpuPlayer = { x: 750, y: 260, r: 20, speed: 2.8, color: '#ff3333' };
+let keeper = { x: 870, y: 260, r: 20, speed: 2.2, color: '#ff3333' };
+let mate = { x: 300, y: 150, r: 18, speed: 2.5, color: '#ffe066' };
+let ball = { x: 450, y: 260, r: 11, vx: 0, vy: 0 };
+
+function setMove(x, y) { moveX = x; moveY = y; }
+function stopMove() { moveX = 0; moveY = 0; }
+
+document.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+document.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+function passBall() {
+  ball.vx = (mate.x - ball.x) * 0.12;
+  ball.vy = (mate.y - ball.y) * 0.12;
+  document.getElementById('msg').innerText = 'Nice pass!';
+}
+function shootBall() {
+  ball.vx = 12;
+  ball.vy = (Math.random() - 0.5) * 4;
+  document.getElementById('msg').innerText = 'SHOOT! GOAL?';
+}
+
+function restartGame() {
+  you = 0; cpu = 0; timeLeft = 90; gameOver = false;
+  player.x = 150; player.y = 260;
+  cpuPlayer.x = 750; cpuPlayer.y = 260;
+  ball.x = 450; ball.y = 260; ball.vx = 0; ball.vy = 0;
+  document.getElementById('youScore').innerText = 0;
+  document.getElementById('cpuScore').innerText = 0;
+  document.getElementById('msg').innerText = 'You are YELLOW. Get the ball and shoot!';
+}
+
+function drawField() {
+  ctx.fillStyle = '#2e9e4f'; ctx.fillRect(0, 0, 900, 520);
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(i * 100, 0); ctx.lineTo(i * 100, 520); ctx.stroke(); }
+  ctx.strokeStyle = 'white'; ctx.lineWidth = 4;
+  ctx.strokeRect(10, 10, 880, 500);
+  ctx.beginPath(); ctx.moveTo(450, 10); ctx.lineTo(450, 510); ctx.stroke();
+  ctx.beginPath(); ctx.arc(450, 260, 70, 0, Math.PI * 2); ctx.stroke();
+  // Goals
+  ctx.fillStyle = 'white'; ctx.fillRect(0, 190, 12, 140);
+  ctx.fillStyle = 'white'; ctx.fillRect(888, 190, 12, 140);
+  // Penalty boxes
+  ctx.strokeRect(10, 150, 120, 220);
+  ctx.strokeRect(770, 150, 120, 220);
+}
+
+function drawPlayer(p, label, isYou) {
+  // Clear glow for main player
+  if (isYou) {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 34, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, Math.PI * 2);
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+  ctx.fillStyle = p.color; ctx.fill();
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#000'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(label, p.x, p.y + 5);
+  if (isYou) {
+    ctx.fillStyle = 'white'; ctx.font = 'bold 13px Arial';
+    ctx.fillText('YOU ▼', p.x, p.y - 42);
+  }
+}
+
+function drawBall() {
+  ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fillStyle = 'white'; ctx.fill();
+  ctx.strokeStyle = 'black'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(ball.x, ball.y, 4, 0, Math.PI * 2);
+  ctx.fillStyle = 'black'; ctx.fill();
+}
+
+function update() {
+  if (gameOver) return;
+  // Player move keyboard + buttons
+  let dx = moveX, dy = moveY;
+  if (keys['a'] || keys['arrowleft']) dx = -1;
+  if (keys['d'] || keys['arrowright']) dx = 1;
+  if (keys['w'] || keys['arrowup']) dy = -1;
+  if (keys['s'] || keys['arrowdown']) dy = 1;
+  if (keys[' ']) shootBall();
+  player.x += dx * player.speed;
+  player.y += dy * player.speed;
+  player.x = Math.max(30, Math.min(870, player.x));
+  player.y = Math.max(30, Math.min(490, player.y));
+
+  // Simple CPU AI
+  cpuPlayer.x += Math.sign(ball.x - cpuPlayer.x) * cpuPlayer.speed * 0.7;
+  cpuPlayer.y += Math.sign(ball.y - cpuPlayer.y) * cpuPlayer.speed * 0.7;
+  keeper.y += Math.sign(ball.y - keeper.y) * keeper.speed;
+  keeper.y = Math.max(180, Math.min(340, keeper.y));
+  mate.x += Math.sin(Date.now() / 800) * 0.8;
+
+  // Ball physics
+  ball.x += ball.vx; ball.y += ball.vy;
+  ball.vx *= 0.96; ball.vy *= 0.96;
+  ball.x = Math.max(20, Math.min(880, ball.x));
+  ball.y = Math.max(20, Math.min(500, ball.y));
+
+  // Player touches ball
+  let distP = Math.hypot(player.x - ball.x, player.y - ball.y);
+  if (distP < player.r + ball.r + 2) {
+    ball.vx = (ball.x - player.x) * 0.25 + dx * 2;
+    ball.vy = (ball.y - player.y) * 0.25 + dy * 2;
+  }
+  // CPU touches ball
+  let distC = Math.hypot(cpuPlayer.x - ball.x, cpuPlayer.y - ball.y);
+  if (distC < cpuPlayer.r + ball.r) {
+    ball.vx = -3; ball.vy = (Math.random() - 0.5) * 4;
+  }
+
+  // Goals
+  if (ball.x > 888 && ball.y > 190 && ball.y < 330) {
+    you++; document.getElementById('youScore').innerText = you;
+    document.getElementById('msg').innerText = 'GOAL! You scored! ⚽';
+    ball.x = 450; ball.y = 260; ball.vx = 0; ball.vy = 0;
+  }
+  if (ball.x < 12 && ball.y > 190 && ball.y < 330) {
+    cpu++; document.getElementById('cpuScore').innerText = cpu;
+    document.getElementById('msg').innerText = 'CPU scored. Fight back!';
+    ball.x = 450; ball.y = 260; ball.vx = 0; ball.vy = 0;
+  }
+}
+
+function loop() {
+  drawField();
+  update();
+  drawPlayer(mate, '9', false);
+  drawPlayer(cpuPlayer, '5', false);
+  drawPlayer(keeper, '1', false);
+  drawPlayer(player, '10', true);
+  drawBall();
+  requestAnimationFrame(loop);
+}
+loop();
+
+setInterval(() => {
+  if (gameOver) return;
+  timeLeft--;
+  document.getElementById('timer').innerText = timeLeft;
+  if (timeLeft <= 0) {
+    gameOver = true;
+    let result = you > cpu ? 'YOU WIN! CHAMPION!' : you == cpu ? 'DRAW! Play again!' : 'CPU WINS. Try again!';
+    document.getElementById('msg').innerText = 'FULL TIME! ' + result;
+    alert('FULL TIME! You ' + you + ' - ' + cpu + ' CPU. ' + result);
+  }
+}, 1000);
+</script>
+</body>
+</html>
